@@ -1,10 +1,10 @@
 """
-Configuração Centralizada do Projeto Q-VAL.
+Configuração Centralizada do Projeto CMB-TL.
 
 Este módulo é o ÚNICO ponto de configuração para variáveis do projeto.
 Todas as configurações são injetadas externamente via:
   1. Arquivo .env (credenciais e URLs de API)
-  2. Notebook centralizador (variáveis de análise)
+  2. Variáveis de análise externas
 
 NENHUMA variável de configuração deve ser definida hardcoded nos scripts.
 Os módulos em src/ devem APENAS consumir configurações deste módulo.
@@ -185,17 +185,15 @@ class ProjectPaths:
 
 
 # =============================================================================
-# CONFIGURAÇÕES DE ANÁLISE (INJETADAS VIA NOTEBOOK)
+# CONFIGURAÇÕES DE ANÁLISE
 # =============================================================================
 
 @dataclass
 class AnalysisConfig:
     """
-    Configurações de análise - DEVEM SER INJETADAS VIA NOTEBOOK.
+    Configurações de análise.
     
     Este dataclass armazena todas as variáveis configuráveis da análise.
-    Os valores default são apenas placeholders - a configuração real
-    deve vir do notebook centralizador.
     """
     
     # -------------------------------------------------------------------------
@@ -319,9 +317,6 @@ class Config:
     def set_analysis(self, config: AnalysisConfig) -> None:
         """
         Injeta configurações de análise.
-        
-        Este método deve ser chamado pelo notebook centralizador
-        para definir as variáveis de análise.
         """
         self._analysis = config
     

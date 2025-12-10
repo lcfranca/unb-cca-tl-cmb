@@ -56,8 +56,8 @@ def get_cumulative_inflation(df_ipca, start_date, end_date):
     return (1 + df_period['valor']/100).prod() - 1
 
 def calculate_correction_quarterly(quarterly_path, df_ipca, ap_start, pl_start):
-    """Calcula correção usando dados trimestrais (Refino Metodológico)."""
-    print("Tentando cálculo refinado (trimestral)...")
+    """Calcula correção usando dados trimestrais."""
+    print("Iniciando cálculo refinado (trimestral)...")
     try:
         with open(quarterly_path, 'r') as f:
             q_data = json.load(f)
@@ -72,7 +72,7 @@ def calculate_correction_quarterly(quarterly_path, df_ipca, ap_start, pl_start):
                 quarters[d] = entry
                 
         if len(quarters) != 4:
-            print(f"Aviso: Dados trimestrais incompletos (encontrados {len(quarters)}/4). Revertendo para anual.")
+            print(f"Aviso: Dados trimestrais incompletos (encontrados {len(quarters)}/4).")
             return None, None
 
         # Datas
@@ -143,7 +143,7 @@ def calculate_correction_quarterly(quarterly_path, df_ipca, ap_start, pl_start):
                          
         c_pl_refined = c_pl_initial + c_pl_additions
         
-        print(f"Refino Concluído. C_AP: {c_ap_refined:,.2f}, C_PL: {c_pl_refined:,.2f}")
+        print(f"Cálculo concluído. C_AP: {c_ap_refined:,.2f}, C_PL: {c_pl_refined:,.2f}")
         return c_ap_refined, c_pl_refined
 
     except Exception as e:
@@ -238,7 +238,6 @@ def main():
     values = extract_financial_values(fin_data, year=2023)
     
     # 3. Calcular CMB
-    # Método Principal: Refinado (Trimestral)
     quarterly_file = raw_dir / f"{ticker}_quarterly.json"
     c_ap_refined = None
     c_pl_refined = None
@@ -246,8 +245,7 @@ def main():
     if quarterly_file.exists():
         c_ap_refined, c_pl_refined = calculate_correction_quarterly(quarterly_file, df_ipca, values['ap_ini'], values['pl_ini'])
     else:
-        print("AVISO: Arquivo de dados trimestrais não encontrado. Tentando buscar...")
-        # Aqui poderia chamar o fetch, mas vamos assumir que o pipeline garante isso.
+        print("AVISO: Arquivo de dados trimestrais não encontrado.")
         pass
         
     if c_ap_refined is not None and c_pl_refined is not None:
@@ -270,7 +268,7 @@ def main():
             "method": "quarterly_refined"
         }
     else:
-        raise Exception("Método trimestral falhou e método antigo foi removido. Verifique os dados trimestrais.")
+        raise Exception("Cálculo trimestral não pôde ser realizado. Verifique a integridade dos dados.")
     
     # 4. Consolidar Resultados
     # Unir dicionários

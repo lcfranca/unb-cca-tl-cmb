@@ -1,8 +1,8 @@
 """
-Core - Módulos Centrais do Q-VAL
-================================
+Core - Módulos Centrais do Projeto
+==================================
 
-Módulos de infraestrutura e lógica de negócio para análise Q-VAL.
+Módulos de infraestrutura e lógica de negócio para análise.
 
 Módulos disponíveis:
     - config: Configuração centralizada (singleton)

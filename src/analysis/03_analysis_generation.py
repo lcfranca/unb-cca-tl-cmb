@@ -2,7 +2,6 @@
 Módulo de Análise e Geração de Artefatos (Visualizações e Tabelas).
 
 Gera gráficos (Seaborn) e tabelas (Markdown) para o artigo com foco em UX e Data Viz.
-Iteração 4: Refinamento de Indicadores e Layout (Correção de Overlap).
 """
 
 import sys
@@ -73,8 +72,11 @@ def format_currency(x, pos=None):
 # =============================================================================
 def calculate_indicators(df):
     """Calcula indicadores financeiros avançados."""
+    # Cálculo do Passivo Exigível (Total Assets - Equity)
+    df['total_liabilities_real'] = df['total_assets_nominal'] - df['pl_fim']
+
     # 1. Rentabilidade
-    df['roe_nominal'] = df['net_income'] / df['pl_ini']
+    df['roe_nominal'] = df['net_income'] / df['pl_fim']
     df['roe_corrected'] = df['net_income_corrected'] / df['pl_corrected']
     
     df['roa_nominal'] = df['net_income'] / df['total_assets_nominal']
@@ -92,8 +94,8 @@ def calculate_indicators(df):
 
     # 2. Estrutura e Solvência
     # Endividamento (Passivo / PL) - QUANTO MENOR MELHOR
-    df['debt_equity_nominal'] = df['total_liabilities_nominal'] / df['pl_fim']
-    df['debt_equity_corrected'] = df['total_liabilities_nominal'] / df['pl_corrected']
+    df['debt_equity_nominal'] = df['total_liabilities_real'] / df['pl_fim']
+    df['debt_equity_corrected'] = df['total_liabilities_real'] / df['pl_corrected']
     
     # Imobilização do PL (Ativo Permanente / PL) - QUANTO MENOR MELHOR (Geralmente, indica liquidez)
     # Mas no contexto de CMB, mostra a exposição à correção.
@@ -101,8 +103,8 @@ def calculate_indicators(df):
     df['imob_pl_corrected'] = df['ap_corrected'] / df['pl_corrected']
     
     # Endividamento Geral (Passivo / Ativo Total) - QUANTO MENOR MELHOR
-    df['debt_asset_nominal'] = df['total_liabilities_nominal'] / df['total_assets_nominal']
-    df['debt_asset_corrected'] = df['total_liabilities_nominal'] / (df['total_assets_nominal'] + df['c_ap'])
+    df['debt_asset_nominal'] = df['total_liabilities_real'] / df['total_assets_nominal']
+    df['debt_asset_corrected'] = df['total_liabilities_real'] / (df['total_assets_nominal'] + df['c_ap'])
 
     return df
 
@@ -393,11 +395,11 @@ def plot_leverage_butterfly(df, output_dir):
     """Gráfico butterfly: estrutura de capital antes/depois (passivo vs PL)."""
     row = df.iloc[0]
     
-    debt_n = row["total_liabilities_nominal"]
+    debt_n = row["total_liabilities_real"]
     equity_n = row["pl_fim"]
     assets_n = row["total_assets_nominal"]
 
-    debt_c = row["total_liabilities_nominal"]
+    debt_c = row["total_liabilities_real"]
     equity_c = row["pl_corrected"]
     assets_c = row["total_assets_nominal"] + row["c_ap"]
 
@@ -481,7 +483,7 @@ def main():
     plot_leverage_butterfly(df, output_fig_dir)
     plot_metric_heatmap(df, output_fig_dir)
     
-    print("Análise Visual (Iteração 4) concluída. Artefatos gerados em data/outputs/")
+    print("Análise Visual concluída. Artefatos gerados em data/outputs/")
 
 if __name__ == "__main__":
     main()

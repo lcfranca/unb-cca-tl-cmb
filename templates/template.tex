@@ -135,18 +135,18 @@ $endif$
 %% --------------------------------------------------------------------------
 %% LISTA DE ABREVIATURAS E SIGLAS
 %% --------------------------------------------------------------------------
-% $if(abbreviations)$
-% \newpage
-% \begin{center}
-% {\large\bfseries LISTA DE ABREVIATURAS E SIGLAS}
-% \end{center}
-% \vspace{0.5cm}
-% \begin{flushleft}
-% $for(abbreviations)$
-% \textbf{$abbreviations.sigla$} \hspace{0.5cm} $abbreviations.descricao$ \\[0.3cm]
-% $endfor$
-% \end{flushleft}
-% $endif$
+$if(abbreviations)$
+\newpage
+\begin{center}
+{\large\bfseries LISTA DE ABREVIATURAS E SIGLAS}
+\end{center}
+\vspace{0.5cm}
+\begin{flushleft}
+$for(abbreviations)$
+\textbf{$abbreviations.sigla$} \hspace{0.5cm} $abbreviations.descricao$ \\[0.3cm]
+$endfor$
+\end{flushleft}
+$endif$
 
 %% --------------------------------------------------------------------------
 %% RESUMO

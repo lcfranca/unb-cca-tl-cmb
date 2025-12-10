@@ -53,7 +53,7 @@ coordenador-noturno: "Professor Mestre Elivânio Geraldo de Andrade"
 # ------------------------------------------------------------------------------
 
 abstract: |
-  Este estudo investiga as distorções causadas pela inflação nas demonstrações financeiras da Petrobras S.A. (PETR4) no exercício de 2023, aplicando a metodologia de Correção Monetária de Balanços (CMB) conforme disciplinada pela Lei nº 6.404/1976. Por meio de um pipeline de dados reproduzível, comparamos indicadores de rentabilidade, estrutura de capital e endividamento calculados sobre valores nominais e corrigidos pelo Índice Nacional de Preços ao Consumidor Amplo (IPCA). Os resultados demonstram que a ausência de correção monetária subestima o Patrimônio Líquido em 4,56% e o Lucro Líquido em 12,53%, gerando uma "ilusão nominal" que compromete a fidedignidade das demonstrações e pode induzir decisões de investimento equivocadas. A análise DuPont revela que o efeito preponderante da correção incide sobre a margem líquida (+3,06 pp), enquanto a alavancagem financeira apresenta redução (-0,04x), evidenciando uma estrutura patrimonial mais robusta do que a reportada nominalmente.
+  Este estudo investiga as distorções causadas pela inflação nas demonstrações financeiras da Petrobras S.A. (PETR4) no exercício de 2023, aplicando a metodologia de Correção Monetária de Balanços (CMB) conforme disciplinada pela Lei nº 6.404/1976. Comparamos indicadores de rentabilidade, estrutura de capital e endividamento calculados sobre valores nominais e corrigidos pelo Índice Nacional de Preços ao Consumidor Amplo (IPCA). Os resultados demonstram que a ausência de correção monetária subestima o Patrimônio Líquido em 4,56% e o Lucro Líquido em 12,53%, gerando uma "ilusão nominal" que compromete a fidedignidade das demonstrações e pode induzir decisões de investimento equivocadas. A análise DuPont revela que o efeito preponderante da correção incide sobre a margem líquida (+3,06 pp), enquanto a alavancagem financeira apresenta redução (-0,04x), evidenciando uma estrutura patrimonial mais robusta do que a reportada nominalmente.
 
 keywords:
   - Correção Monetária de Balanços
@@ -67,16 +67,34 @@ keywords:
 # ------------------------------------------------------------------------------
 
 epigrafe:
-  texto: "A inflação é o imposto mais cruel, pois atinge principalmente os mais pobres."
-  autor: "**Milton Friedman**"
+  texto: "Money illusion is the failure to perceive that the dollar, or any other unit of money, expands or shrinks in value."
+  autor: "**Irving Fisher**"
 
 # ------------------------------------------------------------------------------
 # LISTA DE ABREVIATURAS E SIGLAS
 # ------------------------------------------------------------------------------
 
-# abbreviations:
-#   - sigla: "CAPM"
-#     descricao: "Capital Asset Pricing Model (Modelo de Precificação de Ativos de Capital)"
+abbreviations:
+  - sigla: "CMB"
+    descricao: "Correção Monetária de Balanços"
+  - sigla: "IPCA"
+    descricao: "Índice Nacional de Preços ao Consumidor Amplo"
+  - sigla: "RCM"
+    descricao: "Resultado da Correção Monetária"
+  - sigla: "ROE"
+    descricao: "Return on Equity (Retorno sobre o Patrimônio Líquido)"
+  - sigla: "ROA"
+    descricao: "Return on Assets (Retorno sobre o Ativo)"
+  - sigla: "DRE"
+    descricao: "Demonstração do Resultado do Exercício"
+  - sigla: "PL"
+    descricao: "Patrimônio Líquido"
+  - sigla: "AP"
+    descricao: "Ativo Permanente"
+  - sigla: "CVM"
+    descricao: "Comissão de Valores Mobiliários"
+  - sigla: "IASB"
+    descricao: "International Accounting Standards Board"
 
 # ------------------------------------------------------------------------------
 # LISTAS DE FIGURAS E TABELAS

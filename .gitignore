@@ -1,7 +1,6 @@
 # ==============================================================================
 # Python & Build Artifacts
 # ==============================================================================
-docs/
 __pycache__/
 *.py[cod]
 *$py.class
@@ -59,41 +58,7 @@ profile_default/
 ipython_config.py
 
 # ==============================================================================
-# Data & Large Files (Data as Interface)
-# ==============================================================================
-# Ignore all data by default, but keep structure via .gitkeep
-data/external/*
-!data/external/.gitkeep
-
-data/raw/*
-!data/raw/.gitkeep
-
-data/processed/*
-!data/processed/.gitkeep
-
-data/outputs/*
-!data/outputs/.gitkeep
-
-# Specific extensions to ensure are ignored if they leak elsewhere
-*.parquet
-*.feather
-*.pkl
-*.pickle
-*.h5
-*.hdf5
-*.csv
-*.xlsx
-*.xls
-*.json
-*.zip
-*.gz
-*.tar
-
-# Exceptions: Keep specific configuration JSONs or small CSVs if needed
-# !data/outputs/some_config.json
-
-# ==============================================================================
-# LaTeX & PDF Generation
+# LaTeX Intermediate Files (Keep PDF)
 # ==============================================================================
 *.aux
 *.bbl
@@ -113,10 +78,6 @@ data/outputs/*
 *.snm
 *.vrb
 _minted-*/
-
-# Final PDF output (generated)
-!output/*.pdf
-!output/.gitkeep
 
 # ==============================================================================
 # Environment Variables & Secrets
@@ -144,8 +105,3 @@ Desktop.ini
 # ==============================================================================
 *.log
 logs/
-
-# ==============================================================================
-# Legacy (Optional: Uncomment to ignore legacy files if not wanted in repo)
-# ==============================================================================
-# legacy/

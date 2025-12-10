@@ -9,8 +9,7 @@ from src.core.config import PROJECT_ROOT
 
 def calculate_indicators(df):
     """Calcula indicadores financeiros avançados."""
-    # Fix: Recalculate Total Liabilities (Passivo Exigível) as Assets - Equity
-    # The raw data 'total_liabilities_nominal' likely included Equity (Total Liab & Equity)
+    # Cálculo do Passivo Exigível (Total Assets - Equity)
     df['total_liabilities_real'] = df['total_assets_nominal'] - df['pl_fim']
     
     # 1. Rentabilidade
@@ -59,6 +58,18 @@ def format_number_br(val):
     s = f"{val:.2f}"
     s = s.replace('.', ',')
     return s
+
+def post_process_latex(latex_str):
+    """Adiciona centralização e fonte às tabelas LaTeX."""
+    # Adicionar centering logo após o início do ambiente table
+    # Pandas gera \begin{table}[position] se position for especificado
+    latex_str = latex_str.replace(r'\begin{table}[H]', r'\begin{table}[H]' + '\n' + r'\centering')
+    
+    # Adicionar Fonte após o tabular
+    source_text = r'\small Fonte: Elaborado pelo autor.'
+    latex_str = latex_str.replace(r'\end{tabular}', r'\end{tabular}' + '\n' + source_text)
+    
+    return latex_str
 
 def generate_quarterly_table():
     """Gera a tabela de detalhamento trimestral (Tab 3)."""
@@ -119,28 +130,75 @@ def generate_quarterly_table():
         annual = json.load(f)
     bs_start = annual['results'][0]['balanceSheetHistory'][1] # 2022
     ap_start = get_ap(bs_start)
+    pl_start = bs_start.get('totalStockholderEquity', 0) or 0
     
     ap_q1 = get_ap(quarters['2023-03-31'])
     ap_q2 = get_ap(quarters['2023-06-30'])
     ap_q3 = get_ap(quarters['2023-09-30'])
     ap_q4 = get_ap(quarters['2023-12-31'])
     
-    deltas = {
+    pl_q1 = quarters['2023-03-31'].get('totalStockholderEquity', 0) or 0
+    pl_q2 = quarters['2023-06-30'].get('totalStockholderEquity', 0) or 0
+    pl_q3 = quarters['2023-09-30'].get('totalStockholderEquity', 0) or 0
+    pl_q4 = quarters['2023-12-31'].get('totalStockholderEquity', 0) or 0
+    
+    deltas_ap = {
         '1º Trimestre': ap_q1 - ap_start,
         '2º Trimestre': ap_q2 - ap_q1,
         '3º Trimestre': ap_q3 - ap_q2,
         '4º Trimestre': ap_q4 - ap_q3
     }
     
+    deltas_pl = {
+        '1º Trimestre': pl_q1 - pl_start,
+        '2º Trimestre': pl_q2 - pl_q1,
+        '3º Trimestre': pl_q3 - pl_q2,
+        '4º Trimestre': pl_q4 - pl_q3
+    }
+    
+    factor_full = get_cum_inf(dates['start'], dates['q4'])
+    
     # Build DataFrame
     rows = []
+    
+    # Panel A: Ativo Permanente
+    rows.append({
+        'Conta': 'Ativo Permanente',
+        'Período': 'Saldo Inicial',
+        'Base de Cálculo': ap_start,
+        'Fator IPCA': factor_full,
+        'Correção': ap_start * factor_full
+    })
+    
     for q in ['1º Trimestre', '2º Trimestre', '3º Trimestre', '4º Trimestre']:
-        delta = deltas[q]
+        delta = deltas_ap[q]
         factor = factors[q]
         correction = delta * factor
         rows.append({
+            'Conta': 'Ativo Permanente',
             'Período': q,
-            'Variação AP': delta,
+            'Base de Cálculo': delta,
+            'Fator IPCA': factor,
+            'Correção': correction
+        })
+        
+    # Panel B: Patrimônio Líquido
+    rows.append({
+        'Conta': 'Patrimônio Líquido',
+        'Período': 'Saldo Inicial',
+        'Base de Cálculo': pl_start,
+        'Fator IPCA': factor_full,
+        'Correção': pl_start * factor_full
+    })
+    
+    for q in ['1º Trimestre', '2º Trimestre', '3º Trimestre', '4º Trimestre']:
+        delta = deltas_pl[q]
+        factor = factors[q]
+        correction = delta * factor
+        rows.append({
+            'Conta': 'Patrimônio Líquido',
+            'Período': q,
+            'Base de Cálculo': delta,
             'Fator IPCA': factor,
             'Correção': correction
         })
@@ -148,21 +206,56 @@ def generate_quarterly_table():
     df_q = pd.DataFrame(rows)
     
     # Format
-    df_q['Variação AP'] = df_q['Variação AP'].apply(format_currency_br)
+    df_q['Base de Cálculo'] = df_q['Base de Cálculo'].apply(format_currency_br)
     df_q['Fator IPCA'] = df_q['Fator IPCA'].apply(format_percent_br)
     df_q['Correção'] = df_q['Correção'].apply(format_currency_br)
     
-    latex_q = df_q.to_latex(
-        index=False,
-        column_format='lccc',
-        caption='Detalhamento da Correção Trimestral do Ativo Permanente',
-        label='tbl:quarterly',
-        position='h',
-        escape=False
-    )
+    # Split into two tables for better presentation or use multirow?
+    # Let's create a custom LaTeX string to handle the "Panel" look
+    
+    def generate_panel_latex(account_name, df_subset):
+        latex = ""
+        latex += r"\multicolumn{4}{l}{\textbf{" + account_name + r"}} \\" + "\n"
+        latex += r"\midrule" + "\n"
+        
+        total_correction = 0
+        
+        for _, row in df_subset.iterrows():
+            # Unformat correction to sum
+            # Remove R\$, dots, and replace comma with dot
+            val_str = row['Correção'].replace(r'R\$ ', '').replace('.', '').replace(',', '.')
+            total_correction += float(val_str)
+            
+            latex += f"{row['Período']} & {row['Base de Cálculo']} & {row['Fator IPCA']} & {row['Correção']} \\\\" + "\n"
+            
+        latex += r"\midrule" + "\n"
+        latex += f"\\textbf{{Total}} & & & \\textbf{{{format_currency_br(total_correction)}}} \\\\" + "\n"
+        return latex
+
+    latex_content = r"""
+\begin{table}[H]
+\centering
+\caption{Detalhamento da Correção Monetária (Ativo Permanente e PL)}
+\label{tbl:quarterly}
+\begin{tabular}{lccc}
+\toprule
+Período & Base de Cálculo & Fator IPCA & Correção \\
+\midrule
+"""
+    latex_content += generate_panel_latex("Painel A: Ativo Permanente", df_q[df_q['Conta'] == 'Ativo Permanente'])
+    latex_content += r"\midrule" + "\n"
+    latex_content += generate_panel_latex("Painel B: Patrimônio Líquido", df_q[df_q['Conta'] == 'Patrimônio Líquido'])
+    
+    latex_content += r"""\bottomrule
+\end{tabular}
+\par
+\small Fonte: Elaborado pelo autor. \\
+\small Nota: Correção = Base $\times$ Fator. O Saldo Inicial é corrigido pelo índice anual.
+\end{table}
+"""
     
     with open(output_dir / "tab3_quarterly.tex", "w") as f:
-        f.write(latex_q)
+        f.write(latex_content)
     print(f"Tabela 3 gerada em {output_dir / 'tab3_quarterly.tex'}")
 
 def generate_latex_tables(df, output_dir):
@@ -205,9 +298,11 @@ def generate_latex_tables(df, output_dir):
         column_format='lccc',
         caption='Variação das Principais Contas Patrimoniais',
         label='tbl:comparativo',
-        position='h',
+        position='H',
         escape=False # Permitir %
     )
+    
+    latex_t1 = post_process_latex(latex_t1)
     
     with open(output_dir / "tab1_comparativo.tex", "w") as f:
         f.write(latex_t1)
@@ -255,9 +350,11 @@ def generate_latex_tables(df, output_dir):
         column_format='lccc',
         caption='Impacto da Correção nos Indicadores Financeiros',
         label='tbl:indicadores',
-        position='h',
+        position='H',
         escape=False
     )
+    
+    latex_t2 = post_process_latex(latex_t2)
     
     with open(output_dir / "tab2_indicadores.tex", "w") as f:
         f.write(latex_t2)

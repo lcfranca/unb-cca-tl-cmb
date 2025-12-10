@@ -6,7 +6,7 @@ No contexto brasileiro, a Correção Monetária de Balanços (CMB) foi instituí
 
 Contudo, a estabilização monetária proporcionada pelo Plano Real ensejou a revogação da obrigatoriedade da CMB pela Lei nº 9.249/1995, sob a premissa de que níveis inflacionários reduzidos não mais justificariam o procedimento [@brasil1995lei9249]. Esta decisão normativa, embora compreensível no contexto de controle inflacionário da época, desconsiderou o efeito cumulativo da inflação sobre ativos de longa duração — particularmente relevante em empresas intensivas em capital, como as do setor de óleo e gás.
 
-O presente estudo propõe-se a investigar empiricamente as distorções decorrentes da não aplicação da CMB nas demonstrações financeiras da Petrobras S.A. (PETR4) no exercício de 2023. A escolha da empresa justifica-se por três fatores: (i) elevada intensidade de capital, com predominância de ativos imobilizados de longa maturação; (ii) relevância sistêmica no mercado de capitais brasileiro, figurando entre as maiores empresas listadas na B3; e (iii) disponibilidade de dados públicos padronizados para análise reproduzível.
+O presente estudo propõe-se a investigar empiricamente as distorções decorrentes da não aplicação da CMB nas demonstrações financeiras da Petrobras S.A. (PETR4) no exercício de 2023. A escolha da empresa justifica-se por três fatores: (i) elevada intensidade de capital, com predominância de ativos imobilizados de longa maturação; (ii) relevância sistêmica no mercado de capitais brasileiro, figurando entre as maiores empresas listadas na B3; e (iii) disponibilidade de dados públicos padronizados.
 
 O objetivo geral consiste em demonstrar que, mesmo em cenários de inflação considerada "controlada", o efeito acumulado sobre o patrimônio e os indicadores financeiros é materialmente relevante, configurando o que denominamos "ilusão nominal" — a percepção distorcida da realidade econômica da entidade a partir de demonstrações não corrigidas.
 
@@ -44,24 +44,28 @@ Esta decomposição permite identificar as fontes de variação na rentabilidade
 
 ### Desenho da Pesquisa
 
-A pesquisa adota abordagem quantitativa e reproduzível, estruturada em um pipeline de dados automatizado conforme princípios de *Reproducible Research* [@gentlemanStatisticalAnalyses2007]. Todo o código-fonte encontra-se disponível em repositório público, permitindo replicação integral dos resultados.
+Seguindo o paradigma de pesquisa reproduzível [@buckheitWaveLab1995], todo o código, dados e procedimentos estão disponíveis em repositório público:
+
+> **Repositório:** [https://github.com/lcfranca/unb-cca-mqac](https://github.com/lcfranca/unb-cca-mqac)
+
+O repositório organiza-se com separação clara entre dados brutos (`data/raw/`), processados (`data/processed/`), outputs (`data/outputs/`) e código-fonte (`src/`). A execução completa do pipeline analítico — da coleta de dados à compilação do documento — é automatizada via `make all`. Dependências são especificadas em `requirements.txt` para garantir reprodutibilidade do ambiente computacional.
 
 ### Coleta de Dados
 
-Os dados financeiros da Petrobras S.A. foram obtidos por meio da API Brapi, que disponibiliza demonstrações financeiras padronizadas (Balanço Patrimonial e Demonstração do Resultado) das empresas listadas na B3. O período de análise compreende o exercício fiscal de 2023.
+Os dados financeiros da Petrobras S.A. foram obtidos por meio da API Brapi[^1], que disponibiliza demonstrações financeiras padronizadas (Balanço Patrimonial e Demonstração do Resultado) das empresas listadas na B3. O período de análise compreende o exercício fiscal de 2023.
 
-A série histórica do Índice Nacional de Preços ao Consumidor Amplo (IPCA) foi coletada diretamente da API do Banco Central do Brasil (Série 433 do Sistema Gerenciador de Séries Temporais), garantindo precisão e rastreabilidade dos índices utilizados.
+A série histórica do Índice Nacional de Preços ao Consumidor Amplo (IPCA) foi coletada diretamente da API do Banco Central do Brasil[^2] (Série 433 do Sistema Gerenciador de Séries Temporais), garantindo precisão e rastreabilidade dos índices utilizados.
 
 ### Procedimento de Correção Monetária
 
-O algoritmo de correção segue a metodologia estabelecida pelo artigo 185 da Lei nº 6.404/1976, utilizando dados trimestrais para capturar a sazonalidade dos fluxos de capital. As etapas são:
+O algoritmo de correção segue a metodologia estabelecida pelo artigo 185 da Lei nº 6.404/1976, utilizando dados trimestrais para capturar a sazonalidade dos fluxos de capital[^3]. As etapas são:
 
 **Etapa 1 — Definição do Ativo Permanente (AP):**
 O Ativo Permanente é calculado pela soma das contas de Imobilizado, Intangível e Investimentos, conforme estrutura contábil clássica:
 $$AP = \text{Imobilizado} + \text{Intangível} + \text{Investimentos}$$
 
 **Etapa 2 — Cálculo dos Coeficientes de Correção ($K_t$):**
-São calculados fatores de inflação acumulada ($K_t$) do final de cada trimestre ($t$) até o encerramento do exercício (31/12/2023), utilizando a série histórica diária do IPCA.
+São calculados fatores de inflação acumulada ($K_t$) do final de cada trimestre ($t$) até o encerramento do exercício (31/12/2023), utilizando a série histórica diária do IPCA[^4].
 
 **Etapa 3 — Correção do Ativo Permanente (CAP):**
 A correção é aplicada sobre o saldo inicial e sobre as variações trimestrais ($\Delta AP_t$):
@@ -85,8 +89,8 @@ $$\text{Ativo Total Corrigido} = \text{Ativo Total Nominal} + CAP$$
 
 A partir das demonstrações nominais e corrigidas, foram calculados os seguintes indicadores:
 
-- **Rentabilidade:** ROE, ROA, Margem Líquida
-- **Estrutura de Capital:** Alavancagem Financeira, Endividamento Geral
+- **Rentabilidade:** ROE[^5], ROA, Margem Líquida
+- **Estrutura de Capital:** Alavancagem Financeira, Endividamento Geral[^6]
 - **Imobilização:** Imobilização do PL
 - **Atividade:** Giro do Ativo
 
@@ -111,6 +115,7 @@ O ano de 2023 apresentou inflação acumulada de 4,62% pelo IPCA, conforme ilust
 \includegraphics[width=0.9\textwidth]{data/outputs/figures/fig1_inflation.pdf}
 \caption{Dinâmica Inflacionária - IPCA Acumulado 2023}
 \label{fig:inflation}
+\small Fonte: Elaborado pelo autor.
 \end{figure}
 
 A trajetória mensal do IPCA revela concentração inflacionária no primeiro semestre, com arrefecimento subsequente. Para fins de correção monetária, o índice acumulado de 4,62% foi aplicado integralmente às contas do Ativo Permanente e do Patrimônio Líquido.
@@ -121,7 +126,7 @@ A aplicação da metodologia CMB revelou discrepâncias expressivas entre os val
 
 \input{data/outputs/tables/tab1_comparativo.tex}
 
-A Tabela 3 detalha a composição trimestral da correção do Ativo Permanente, evidenciando o impacto da granularidade temporal no cálculo das adições:
+A Tabela 3 detalha a composição trimestral da correção do Ativo Permanente e do Patrimônio Líquido, evidenciando o impacto da granularidade temporal no cálculo das adições:
 
 \input{data/outputs/tables/tab3_quarterly.tex}
 
@@ -132,15 +137,17 @@ A Figura 2 ilustra visualmente a magnitude das reavaliações por grupo de conta
 \includegraphics[width=0.95\textwidth]{data/outputs/figures/fig2_slope.pdf}
 \caption{Reavaliação Patrimonial por Grupo de Contas}
 \label{fig:slope}
+\small Fonte: Elaborado pelo autor.
 \end{figure}
 
-A análise da estrutura de capital, apresentada na Figura 6, revela alteração significativa na composição do financiamento da empresa. No cenário nominal, o Endividamento Geral é de 63,62%, enquanto no cenário corrigido esta participação reduz-se para 61,67%, evidenciando reforço do capital próprio.
+A análise da estrutura de capital, apresentada na Figura \ref{fig:butterfly}, revela alteração significativa na composição do financiamento da empresa. No cenário nominal, o Endividamento Geral é de 63,62%, enquanto no cenário corrigido esta participação reduz-se para 61,67%, evidenciando reforço do capital próprio.
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=0.85\textwidth]{data/outputs/figures/fig6_structure_butterfly.pdf}
 \caption{Estrutura de Capital: Antes e Depois da CMB}
 \label{fig:butterfly}
+\small Fonte: Elaborado pelo autor.
 \end{figure}
 
 ### Impacto no Resultado: Decomposição do Lucro
@@ -154,6 +161,7 @@ A Figura 4 apresenta a decomposição do lucro em formato de cascata (*waterfall
 \includegraphics[width=0.9\textwidth]{data/outputs/figures/fig4_waterfall.pdf}
 \caption{Decomposição do Lucro: Impacto da Inflação no Resultado}
 \label{fig:waterfall}
+\small Fonte: Elaborado pelo autor.
 \end{figure}
 
 Este resultado implica que o lucro reportado nominalmente subestima em 12,53% o resultado economicamente realizado, configurando distorção materialmente relevante que supera amplamente os limiares de auditoria convencionais.
@@ -175,6 +183,7 @@ A Figura 3 apresenta o impacto da correção em formato de barras divergentes, e
 \includegraphics[width=0.95\textwidth]{data/outputs/figures/fig3_indicators.pdf}
 \caption{Impacto da Inflação nos Indicadores Financeiros}
 \label{fig:indicators}
+\small Fonte: Elaborado pelo autor.
 \end{figure}
 
 #### Decomposição DuPont
@@ -190,6 +199,7 @@ A análise DuPont, apresentada na Figura 5, decompõe a variação do ROE em seu
 \includegraphics[width=0.9\textwidth]{data/outputs/figures/fig5_dupont.pdf}
 \caption{Decomposição DuPont do ROE}
 \label{fig:dupont}
+\small Fonte: Elaborado pelo autor.
 \end{figure}
 
 O ROE corrigido (35,23%) supera o nominal (32,74%) em 2,50 pontos percentuais. Paradoxalmente, embora a alavancagem reduza (o que tenderia a diminuir o ROE), o efeito é mais do que compensado pelo aumento expressivo da margem líquida.
@@ -203,6 +213,7 @@ A Figura 7 apresenta síntese visual em formato de mapa de calor (*heatmap*), co
 \includegraphics[width=0.95\textwidth]{data/outputs/figures/fig7_heatmap.pdf}
 \caption{Mapa de Calor: Variação Relativa dos Indicadores}
 \label{fig:heatmap}
+\small Fonte: Elaborado pelo autor.
 \end{figure}
 
 ## Discussão
@@ -250,3 +261,12 @@ Este estudo demonstrou empiricamente que a ausência de correção monetária na
 Estes achados corroboram a tese de que a revogação da CMB em 1995, embora justificável no contexto de estabilização monetária da época, gerou lacuna informacional que persiste até os dias atuais. Em empresas intensivas em capital, como a Petrobras, o efeito acumulado da inflação sobre ativos de longa duração é significativo e merece consideração por parte de analistas, investidores e reguladores.
 
 Recomenda-se que futuras pesquisas ampliem a análise para múltiplos exercícios e empresas, permitindo identificar padrões setoriais e tendências temporais. Adicionalmente, sugere-se investigar a viabilidade de reintrodução da CMB ou de mecanismos alternativos de ajuste inflacionário nas normas contábeis brasileiras.
+
+[^1]: Os dados foram extraídos especificamente através do módulo `balanceSheetHistoryQuarterly` da API Brapi, permitindo a segregação das adições patrimoniais por trimestre. Para o cálculo do Ativo Permanente, foram somados os campos `propertyPlantEquipment` (Imobilizado), `intangibleAssets` (Intangível) e `longTermInvestments` (Investimentos).
+[^2]: Utilizou-se a série temporal nº 433 ("Índice nacional de preços ao consumidor amplo - IPCA - variação mensal") do Sistema Gerenciador de Séries Temporais (SGS) do Banco Central do Brasil.
+[^3]: Nos casos onde a data exata da transação não é conhecida dentro do trimestre, assume-se implicitamente uma distribuição linear dos fluxos, embora o cálculo efetivo utilize os saldos de fechamento trimestral como *proxy* para as adições líquidas do período.
+[^4]: O fator de correção para cada trimestre ($K_t$) corresponde à inflação acumulada entre a data de encerramento do respectivo trimestre e o final do exercício social (31/12/2023). Para o 4º trimestre, o fator é zero, assumindo-se que as adições ocorreram, em média, próximas ao fechamento ou que a inflação residual é imaterial.
+[^5]: O Retorno sobre o Patrimônio Líquido (ROE) foi calculado utilizando o Patrimônio Líquido Final ($PL_{fim}$) como denominador em ambos os cenários. No cenário corrigido, utilizou-se o $PL_{corrigido}$ ($PL_{fim} + \text{Correção do PL}$). Esta abordagem foi escolhida para refletir a rentabilidade sobre o capital total acumulado até o encerramento do exercício.
+[^6]: Para garantir a consistência da identidade contábil fundamental ($Ativo = Passivo + PL$), o Passivo Exigível Total foi calculado por dedução: $Passivo Total = Ativo Total - Patrimônio Líquido$. Este procedimento visa mitigar eventuais divergências de agregação na fonte de dados primária.
+
+# Referências

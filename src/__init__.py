@@ -1,9 +1,9 @@
 """
-Q-VAL - Módulo de Análise Quantitativa de Valor
-================================================
+CMB-TL - Módulo de Análise de Correção Monetária de Balanços
+============================================================
 
-Este pacote implementa o framework Q-VAL para análise de comprabilidade
-de ações, combinando CAPM com métricas fundamentalistas.
+Este pacote implementa o framework para análise de efeitos inflacionários
+em demonstrações financeiras (Caso Petrobras 2023).
 
 Arquitetura:
     - core/: Módulos centrais (config, data_loader, scoring, capm)
