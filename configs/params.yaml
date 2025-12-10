@@ -1,0 +1,75 @@
+# =============================================================================
+# Parâmetros de Configuração do Projeto
+# =============================================================================
+# Arquivo de configuração para análise reproduzível.
+
+output:
+  # Formato de saída das figuras
+  figure_formats:
+    - pdf
+  
+  # DPI para PNG
+  dpi: 300
+
+visualization:
+  # Estilo de plot
+  style: "academic"
+  
+  # Fonte
+  font_family: "serif"
+  font_serif: ["Times New Roman", "DejaVu Serif", "Liberation Serif"]
+  
+  # Tamanho padrão das figuras (polegadas)
+  figsize:
+    width: 6
+    height: 4
+  
+  # Cores
+  colors:
+    nominal: "#2c3e50"    # Azul Escuro
+    corrected: "#e67e22"  # Laranja
+    positive: "#27ae60"   # Verde
+    negative: "#c0392b"   # Vermelho
+    neutral: "#95a5a6"    # Cinza
+
+# =============================================================================
+# Configurações da Análise de Correção Monetária (CMB)
+# =============================================================================
+analysis:
+  # Empresa alvo
+  ticker: "PETR4"
+  
+  # Período da análise
+  start_date: "2023-01-01"
+  end_date: "2023-12-31"
+  
+  # Índice de inflação
+  inflation_index: "IPCA"
+  
+  # Código da série temporal do índice (ex: BCB SGS code para IPCA é 433)
+  inflation_series_code: 433
+  
+  # Contas a corrigir (Mapeamento simplificado para demonstração)
+  # Na prática, isso dependerá da estrutura retornada pela API
+  accounts_to_correct:
+    - "Ativo Imobilizado"
+    - "Investimentos"
+    - "Intangível"
+    - "Patrimônio Líquido"
+
+# =============================================================================
+# Parâmetros Estatísticos e Limiares de Materialidade
+# =============================================================================
+statistics:
+  # Limiares de Materialidade (Audit Materiality)
+  materiality_thresholds:
+    net_income: 0.05      # 5% do Lucro Líquido
+    total_assets: 0.01    # 1% do Ativo Total
+    net_revenue: 0.01     # 1% da Receita Líquida
+
+  # Tamanho do Efeito (Cohen's d)
+  effect_size_thresholds:
+    small: 0.2
+    medium: 0.5
+    large: 0.8
+
